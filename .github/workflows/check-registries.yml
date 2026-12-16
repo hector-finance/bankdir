@@ -6,8 +6,7 @@ name: check-registries
 # aren't on main yet (merge the `update-registries` pull request, or run that workflow), or
 # if a source can't be fetched or parsed. The run summary lists the differences.
 #
-# The manual sources (the SWIFT IBAN registry, the Lithuanian and the Norwegian registries)
-# block automated downloads and aren't checked.
+# The manual sources (see README.md) aren't checked.
 
 on:
   schedule:

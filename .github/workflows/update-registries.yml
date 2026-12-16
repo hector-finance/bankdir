@@ -10,8 +10,7 @@ name: update-registries
 # single commit whose message is the title and description of the pull request, so GitHub
 # fills them in when it is opened. The `ci` checks run once the pull request is opened.
 #
-# The SWIFT IBAN registry, the Lithuanian and the Norwegian registries block automated
-# downloads; update them locally from a file downloaded in a browser, see README.md.
+# The manual sources aren't updated; see README.md to update them locally.
 
 on:
   schedule:
