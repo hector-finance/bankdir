@@ -6,11 +6,11 @@ name: update-registries
 # are updated.
 #
 # The workflow doesn't open the pull request itself: GitHub Actions isn't allowed to create
-# pull requests in this repository. The run summary has a link to open it, and the
-# description to paste in it. The `ci` checks run once the pull request is opened.
+# pull requests in this repository. The run summary has a link to open it. The branch has a
+# single commit whose message is the title and description of the pull request, so GitHub
+# fills them in when it is opened. The `ci` checks run once the pull request is opened.
 #
-# The SWIFT IBAN registry and the Lithuanian registry block automated downloads; update them
-# locally from a file downloaded in a browser, see README.md.
+# The manual sources aren't updated; see README.md to update them locally.
 
 on:
   schedule:
@@ -63,8 +63,11 @@ jobs:
         env:
           SOURCES: ${{ inputs.sources }}
           FORCE: ${{ inputs.force && '-force' || '' }}
-        # SOURCES is split into words on purpose.
-        run: go run ./cmd/bankdir-update -markdown "${RUNNER_TEMP}/changes.md" ${FORCE} ${SOURCES}
+        # SOURCES is split into words on purpose. The updater is built, not run with `go run`,
+        # which turns every non-zero exit status into 1.
+        run: |
+          go build -o "${RUNNER_TEMP}/bankdir-update" ./cmd/bankdir-update
+          "${RUNNER_TEMP}/bankdir-update" -markdown "${RUNNER_TEMP}/changes.md" ${FORCE} ${SOURCES}
 
       - name: Test
         id: test
@@ -115,9 +118,13 @@ jobs:
             exit 0
           fi
 
+          # The message is the title and description GitHub fills in when the pull request is
+          # opened. --cleanup=verbatim keeps the Markdown headings, which start with "#".
+          printf '%s\n\n' "Update the registries from their official sources" > "${RUNNER_TEMP}/message.md"
+          cat "${RUNNER_TEMP}/body.md" >> "${RUNNER_TEMP}/message.md"
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit --quiet -m "Update the registries from their official sources"
+              commit --quiet --cleanup=verbatim -F "${RUNNER_TEMP}/message.md"
           # The branch is rebuilt from the base on every run, replacing the previous proposal.
           push --force origin HEAD:refs/heads/registry-update
 
@@ -125,6 +132,6 @@ jobs:
             echo
             echo "---"
             echo
-            echo "📬 The changes are on the \`registry-update\` branch. [Open the pull request](${COMPARE_URL}) into \`${BASE}\`, with the title \"Update the registries from their official sources\" and the text above as its description. If a pull request from \`registry-update\` is already open, it now shows these changes."
+            echo "📬 The changes are on the \`registry-update\` branch. [Open the pull request](${COMPARE_URL}) into \`${BASE}\`: GitHub fills in its title and description (the text above) from the commit. If a pull request from \`registry-update\` is already open, it now shows these changes."
           } >> "${GITHUB_STEP_SUMMARY}"
           echo "::notice title=Open the pull request::${COMPARE_URL}"

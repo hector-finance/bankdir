@@ -152,11 +152,12 @@ size of the binary, not to the heap, and `bicdir` is only linked into programs t
 
 | Data | Source | Updated |
 |---|---|---|
-| Banks of AT, BE, CH, CZ, DE, EE, FI, FR, GE, HR, HU, IT, LI, LV, MC, NL, NO, PL, SE, SI, SK, UA | central banks, supervisors and banking associations of each country, see the URLs below | weekly |
+| Banks of AT, BE, CH, CZ, DE, EE, FI, FR, GE, HR, HU, IT, LI, LV, MC, NL, PL, SE, SI, SK, UA | central banks, supervisors and banking associations of each country, see the URLs below | weekly |
 | Banks of ES | iban.es, a listing of the banks registered with the Banco de España | weekly |
 | Banks of GB, RO | GLEIF BIC-to-LEI mapping (the bank code is the business party prefix of the BIC) | weekly |
 | Banks of IE, MT | Bundesbank SCL directory (the bank code is the business party prefix of the BIC) | weekly |
 | Banks of LT | Lietuvos bankas (blocks automated downloads) | by hand |
+| Banks of NO | Bits (blocks automated downloads) | by hand |
 | Banks of AD, AE, BA, BG, CR, CY, DK, GR, IL, IS, KZ, LU, MD, ME, PK, PT, RS, SA, TR | maintained by hand (`data/banks/<cc>.manual.json`) | by hand |
 | IBAN formats | SWIFT IBAN registry (blocks automated downloads) and `data/iban.manual.json` | by hand |
 | SEPA schemes | Deutsche Bundesbank SCL directory | weekly |
@@ -186,7 +187,7 @@ The sources of `cmd/bankdir-update`, as listed by `go run ./cmd/bankdir-update -
 | `lt` | Banks of LT (Lietuvos bankas, by hand) | https://www.lb.lt/zinynai/branches.aspx |
 | `lv` | Banks of LV (Latvijas Banka) | https://www.bank.lv/en/operational-areas/payment-systems/identification-of-bic-by-iban |
 | `nl` | Banks of NL (Betaalvereniging) | https://www.betaalvereniging.nl/kennisbank/iban-en-bic/ |
-| `no` | Banks of NO (Bits) | https://www.bits.no/document/iban/ |
+| `no` | Banks of NO (Bits, by hand) | https://www.bits.no/document/iban/ |
 | `pl` | Banks of PL (NBP) | https://ewib.nbp.pl/plewibnra?dokNazwa=plewibnra.txt |
 | `ro` | Banks of RO (GLEIF) | https://mapping.gleif.org/api/v2/bic-lei |
 | `se` | Banks of SE (Bankinfrastruktur) | https://www.bankinfrastruktur.se/framtidens-betalningsinfrastruktur/iban-och-svenskt-nationellt-kontonummer |
@@ -214,7 +215,8 @@ Source: European Payments Council, Registers of Participants.
 The [`update-registries`](.github/workflows/update-registries.yml) workflow runs
 `cmd/bankdir-update` every Monday and pushes the changes to the `registry-update` branch. Its run
 summary lists the changes and the result of `go test`, with a link to open the pull request: GitHub
-Actions isn't allowed to open it in this repository. Run it from the Actions tab for some sources
+Actions isn't allowed to open it in this repository. GitHub fills in the title and description of
+the pull request from the branch's single commit. Run it from the Actions tab for some sources
 only, or with `force`.
 
 The [`check-registries`](.github/workflows/check-registries.yml) workflow checks every Thursday
@@ -237,6 +239,7 @@ go run ./cmd/bankdir-update -force de               # keep changes that fail the
 go run ./cmd/bankdir-update -check                  # in sync? exit 0 yes, 3 no, 1 a source failed
 go run ./cmd/bankdir-update -input registry.txt iban  # SWIFT "IBAN Registry (TXT)", downloaded in a browser
 go run ./cmd/bankdir-update -input branches.xml lt    # https://www.lb.lt/zinynai/branches.aspx
+go run ./cmd/bankdir-update -input iban.xlsx no       # the XLSX file of https://www.bits.no/document/iban/
 ```
 
 Banks of the hand-maintained countries, and corrections or aspirational countries of the IBAN

@@ -22,7 +22,7 @@ func init() {
 	register(&Source{Name: "lt", URL: ltURL, Manual: true, Run: runLT})
 	register(&Source{Name: "lv", URL: lvURL, Run: runLV})
 	register(&Source{Name: "nl", URL: nlURL, Run: runNL})
-	register(&Source{Name: "no", URL: "https://www.bits.no/document/iban/", Run: runNO})
+	register(&Source{Name: "no", URL: noURL, Manual: true, Run: runNO})
 	register(&Source{Name: "pl", URL: plURL, Run: runPL})
 	register(&Source{Name: "se", URL: seURL, Run: runSE})
 	register(&Source{Name: "sk", URL: skURL, Run: runSK})
@@ -472,11 +472,28 @@ func parseNL(rows [][]string) ([]Bank, error) {
 	return out, MinRecords(len(out), 10, "records")
 }
 
-// Norway: Bits, IBAN bank codes.
+// Norway: Bits, IBAN bank codes. bits.no rejects automated downloads (since December 2026),
+// so the XLSX file is downloaded in a browser and passed with -input.
+const noURL = "https://www.bits.no/document/iban/"
+
 func runNO(ctx context.Context, r *Run) error {
-	rows, err := r.xlsx(ctx, sources["no"].URL)
+	var raw []byte
+	if r.Input != "" {
+		data, err := readInput(r.Input)
+		if err != nil {
+			return err
+		}
+		raw = data
+	} else {
+		resp, err := r.Client.Get(ctx, noURL)
+		if err != nil {
+			return fmt.Errorf("%w (bits.no blocks automated downloads: download %s in a browser and pass it with -input)", err, noURL)
+		}
+		raw = resp.Body
+	}
+	rows, err := ReadXLSX(raw)
 	if err != nil {
-		return err
+		return fmt.Errorf("%s: %w", noURL, err)
 	}
 	banks, err := parseNO(rows)
 	if err != nil {
