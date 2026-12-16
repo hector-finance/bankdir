@@ -132,6 +132,7 @@
 {"code":"133","bic":"CTBKBEBX","name":"Beobank","primary":true},
 {"code":"134","bic":"CTBKBEBX","name":"Beobank","primary":true},
 {"code":"137","bic":"GEBABEBB","name":"BNP Paribas Fortis","primary":true},
+{"code":"139","name":"Uitwisselingscentrum en Verrekening (U.C.V./C.E.C.)","primary":true},
 {"code":"140","bic":"GEBABEBB","name":"BNP Paribas Fortis","primary":true},
 {"code":"141","bic":"GEBABEBB","name":"BNP Paribas Fortis","primary":true},
 {"code":"142","bic":"GEBABEBB","name":"BNP Paribas Fortis","primary":true},

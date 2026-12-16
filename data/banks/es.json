@@ -215,7 +215,6 @@
 {"code":"1474","bic":"CITIESMX","name":"CITIBANK EUROPE PLC SUCURSAL EN ESPAÑA","short":"CITIBANK EUROPE","primary":true},
 {"code":"1475","bic":"CCSEESM1","name":"CORTAL CONSORS, S.E.","short":"CORTAL CONSORS","primary":true,"status":"merged","successor":"0149"},
 {"code":"1476","name":"FIMATEX, S.A., S.E.","short":"FIMATEX","primary":true,"status":"closed"},
-{"code":"0156","bic":"ABNAESMM","name":"THE ROYAL BANK OF SCOTLAND PLC, S.E.","short":"ROYAL BANK","primary":true},
 {"code":"1506","bic":"MLCBESM1","name":"MERRILL LYNCH INTERNATIONAL BANK LTD., S.E.","short":"MERRILL LYNCH","primary":true,"status":"closed"},
 {"code":"1479","bic":"NATXESMM","name":"NATIXIS, S.A., S.E.","short":"NATIXIS","primary":true},
 {"code":"1480","bic":"VOWAES21","name":"VOLKSWAGEN BANK GMBH, S.E.","short":"VOLKSWAGEN BANK","primary":true},
@@ -544,6 +543,7 @@
 {"code":"2041","bic":"BBVAESMM","name":"CAIXA D'ESTALVIS DE MANRESA","short":"CAIXA MANRESA","primary":true,"status":"merged","successor":"2013"},
 {"code":"2044","name":"CAJA DE AHORROS DE NOVELDA","short":"C.A.NOVELDA","primary":true,"status":"merged","successor":"2090"},
 {"code":"3017","bic":"BCOEESMM017","name":"CAJA R. DE SORIA, S.C.C.","short":"CAJA SORIA","primary":true},
+{"code":"0156","bic":"ABNAESMM","name":"THE ROYAL BANK OF SCOTLAND PLC, S.E.","short":"ROYAL BANK","primary":true},
 {"code":"0115","name":"BANCO DE CASTILLA-LA MANCHA, S.A.","short":"BANCO CLM","primary":true,"status":"delisted"},
 {"code":"1583","bic":"REVOESM2XXX","name":"REVOLUT BANK UAB","primary":true},
 {"code":"3183","bic":"CASDESBB","name":"CAJA DE ARQUITECTOS S.C.C.","short":"ARQUIA","primary":true,"status":"delisted"}
