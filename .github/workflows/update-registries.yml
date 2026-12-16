@@ -5,12 +5,16 @@ name: update-registries
 # fails, or whose changes fail the sanity checks, is left as it was and reported; the others
 # are updated.
 #
-# The workflow doesn't open the pull request itself: GitHub Actions isn't allowed to create
-# pull requests in this repository. The run summary has a link to open it, and the
-# description to paste in it. The `ci` checks run once the pull request is opened.
+# The workflow then opens the pull request from `registry-update`, or updates the one already
+# open, with the changes as its description. It does so as the GitHub App whose client ID is
+# the REGISTRY_BOT_CLIENT_ID variable and whose private key is the REGISTRY_BOT_PRIVATE_KEY
+# secret (permissions: contents and pull requests, read and write): GitHub Actions isn't
+# allowed to create pull requests in this repository, and a push or pull request made with
+# GITHUB_TOKEN wouldn't start the `ci` checks. Without the app, the branch is pushed with
+# GITHUB_TOKEN and the run summary has a link to open the pull request by hand.
 #
-# The SWIFT IBAN registry and the Lithuanian registry block automated downloads; update them
-# locally from a file downloaded in a browser, see README.md.
+# The SWIFT IBAN registry, the Lithuanian and the Norwegian registries block automated
+# downloads; update them locally from a file downloaded in a browser, see README.md.
 
 on:
   schedule:
@@ -64,7 +68,9 @@ jobs:
           SOURCES: ${{ inputs.sources }}
           FORCE: ${{ inputs.force && '-force' || '' }}
         # SOURCES is split into words on purpose.
-        run: go run ./cmd/bankdir-update -markdown "${RUNNER_TEMP}/changes.md" ${FORCE} ${SOURCES}
+        run: |
+          go build -o "${RUNNER_TEMP}/bankdir-update" ./cmd/bankdir-update
+          "${RUNNER_TEMP}/bankdir-update" -markdown "${RUNNER_TEMP}/changes.md" ${FORCE} ${SOURCES}
 
       - name: Test
         id: test
@@ -94,9 +100,21 @@ jobs:
           } > "${RUNNER_TEMP}/body.md"
           cat "${RUNNER_TEMP}/body.md" >> "${GITHUB_STEP_SUMMARY}"
 
+      - name: Get a token of the GitHub App
+        id: app-token
+        if: vars.REGISTRY_BOT_CLIENT_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.REGISTRY_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.REGISTRY_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Push the changes to the registry-update branch
+        id: push
         env:
-          TOKEN: ${{ github.token }}
+          TOKEN: ${{ steps.app-token.outputs.token || github.token }}
+          HAS_APP: ${{ steps.app-token.outputs.token != '' }}
           BASE: ${{ github.ref_name }}
           COMPARE_URL: ${{ github.server_url }}/${{ github.repository }}/compare/${{ github.ref_name }}...registry-update?expand=1
         run: |
@@ -112,8 +130,10 @@ jobs:
             if git ls-remote --exit-code --heads origin registry-update >/dev/null; then
               push origin --delete registry-update
             fi
+            echo "changed=false" >> "${GITHUB_OUTPUT}"
             exit 0
           fi
+          echo "changed=true" >> "${GITHUB_OUTPUT}"
 
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
@@ -121,6 +141,9 @@ jobs:
           # The branch is rebuilt from the base on every run, replacing the previous proposal.
           push --force origin HEAD:refs/heads/registry-update
 
+          if [ "${HAS_APP}" = "true" ]; then
+            exit 0
+          fi
           {
             echo
             echo "---"
@@ -128,3 +151,24 @@ jobs:
             echo "📬 The changes are on the \`registry-update\` branch. [Open the pull request](${COMPARE_URL}) into \`${BASE}\`, with the title \"Update the registries from their official sources\" and the text above as its description. If a pull request from \`registry-update\` is already open, it now shows these changes."
           } >> "${GITHUB_STEP_SUMMARY}"
           echo "::notice title=Open the pull request::${COMPARE_URL}"
+
+      - name: Open or update the pull request
+        if: steps.app-token.outputs.token != '' && steps.push.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          BASE: ${{ github.ref_name }}
+          TITLE: Update the registries from their official sources
+        run: |
+          number=$(gh pr list -R "${GITHUB_REPOSITORY}" --head registry-update --base "${BASE}" \
+            --state open --json number --jq '.[0].number // empty')
+          if [ -n "${number}" ]; then
+            gh pr edit "${number}" -R "${GITHUB_REPOSITORY}" --title "${TITLE}" --body-file "${RUNNER_TEMP}/body.md"
+            url=$(gh pr view "${number}" -R "${GITHUB_REPOSITORY}" --json url --jq .url)
+            verb="updated"
+          else
+            url=$(gh pr create -R "${GITHUB_REPOSITORY}" --head registry-update --base "${BASE}" \
+              --title "${TITLE}" --body-file "${RUNNER_TEMP}/body.md")
+            verb="opened"
+          fi
+          printf '\n---\n\n📬 Pull request %s: %s\n' "${verb}" "${url}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "::notice title=Pull request ${verb}::${url}"

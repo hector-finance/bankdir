@@ -36,7 +36,7 @@ import (
 func main() {
 	root := flag.String("root", ".", "root directory of the repository")
 	force := flag.Bool("force", false, "keep changes that fail the sanity checks")
-	input := flag.String("input", "", "downloaded file for a manual source (lt, iban)")
+	input := flag.String("input", "", "downloaded file for a manual source (iban, lt, no)")
 	list := flag.Bool("list", false, "list the sources and exit")
 	markdown := flag.String("markdown", "", "write a Markdown summary of the changes to this file")
 	check := flag.Bool("check", false, "only check whether the data is in sync with the sources; change nothing")
