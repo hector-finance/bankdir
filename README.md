@@ -208,12 +208,11 @@ Source: European Payments Council, Registers of Participants.
 ## Updating the data
 
 The [`update-registries`](.github/workflows/update-registries.yml) workflow runs
-`cmd/bankdir-update` every Monday, pushes the changes to the `registry-update` branch and opens
-the pull request (or updates the open one), with the changes and the result of `go test` as its
-description. It opens it as a GitHub App, set up with the `REGISTRY_BOT_CLIENT_ID` variable and
-the `REGISTRY_BOT_PRIVATE_KEY` secret, see the workflow; without them, its run summary has a link
-to open the pull request by hand. Run it from the Actions tab for some sources only, or with
-`force`.
+`cmd/bankdir-update` every Monday and pushes the changes to the `registry-update` branch. Its run
+summary lists the changes and the result of `go test`, with a link to open the pull request: GitHub
+Actions isn't allowed to open it in this repository. GitHub fills in the title and description of
+the pull request from the branch's single commit. Run it from the Actions tab for some sources
+only, or with `force`.
 
 The [`check-registries`](.github/workflows/check-registries.yml) workflow checks every Thursday
 that the data on `main` is in sync with the official sources, without changing anything. It
